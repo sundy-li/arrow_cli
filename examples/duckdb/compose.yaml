@@ -1,0 +1,12 @@
+name: arrow-cli-duckdb
+services:
+  gizmosql:
+    image: gizmodata/gizmosql:v1.42.5
+    ports:
+      - "127.0.0.1:31337:31337"
+    environment:
+      DATABASE_BACKEND: duckdb
+      DATABASE_FILENAME: ":memory:"
+      TLS_ENABLED: "0"
+      GIZMOSQL_USERNAME: gizmosql_user
+      GIZMOSQL_PASSWORD: "${ARROW_CLI_PASSWORD:?Set ARROW_CLI_PASSWORD before starting the example}"

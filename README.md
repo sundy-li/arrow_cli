@@ -62,6 +62,8 @@ shell history or the process list. `arrow_cli --help` never prints the value of
 
 ## Examples
 
+[Query DuckDB over Flight SQL](docs/duckdb.md) using arrow_cli and a local GizmoSQL container.
+
 ### Single command with table output
 ```bash
 ❯ arrow_cli -h arch -u sundy -p abc --port 8900 --output table --command "select avg(number) from numbers(10);"
