@@ -13,6 +13,7 @@ use output::Output;
 use tonic::transport::{ClientTlsConfig, Endpoint};
 
 const DEFAULT_USER: &str = "root";
+const DEFAULT_PASSWORD: &str = "";
 const DEFAULT_HOST: &str = "127.0.0.1";
 const DEFAULT_PORT: u16 = 4100;
 
@@ -31,7 +32,7 @@ struct Args {
     #[clap(
         short = 'p',
         long,
-        default_value = "",
+        default_value = DEFAULT_PASSWORD,
         env = "ARROW_CLI_PASSWORD",
         hide_env_values = true,
         help = "User password"
@@ -90,27 +91,9 @@ struct Args {
     file: Option<String>,
 }
 
-impl Args {
-    /// Treat an empty value as "not set".
-    ///
-    /// An exported but empty variable (`export ARROW_CLI_HOST=`) would otherwise
-    /// resolve to an empty string and only fail later while connecting. Empty
-    /// means unset here, the same way OpenDAL normalises empty config/env
-    /// values (`ConfigDeserializer` deserialises `""` as `None`).
-    fn normalize(mut self) -> Self {
-        if self.user.is_empty() {
-            self.user = DEFAULT_USER.to_string();
-        }
-        if self.host.is_empty() {
-            self.host = DEFAULT_HOST.to_string();
-        }
-        self
-    }
-}
-
 #[tokio::main]
 pub async fn main() -> Result<(), FlightError> {
-    let args = Args::parse().normalize();
+    let args = Args::parse();
 
     let protocol = if args.tls { "https" } else { "http" };
     // Authenticate

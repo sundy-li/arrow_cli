@@ -60,11 +60,6 @@ Prefer `ARROW_CLI_PASSWORD` over `-p` so the password does not end up in the
 shell history or the process list. `arrow_cli --help` never prints the value of
 `ARROW_CLI_PASSWORD`.
 
-A variable that is set but empty counts as unset, so a leftover
-`export ARROW_CLI_HOST=` falls back to the default instead of building an
-unusable endpoint. `ARROW_CLI_PORT=` is rejected by the argument parser, since an
-empty port has no sensible default to fall back to beyond the printed one.
-
 ## Examples
 
 ### Single command with table output
