@@ -12,21 +12,44 @@ use clap::Parser;
 use output::Output;
 use tonic::transport::{ClientTlsConfig, Endpoint};
 
+const DEFAULT_USER: &str = "root";
+const DEFAULT_HOST: &str = "127.0.0.1";
+const DEFAULT_PORT: u16 = 4100;
+
 #[derive(Debug, Parser, PartialEq)]
 #[command(version)]
 struct Args {
-    #[clap(short = 'u', long, default_value = "root", help = "User name")]
+    #[clap(
+        short = 'u',
+        long,
+        default_value = DEFAULT_USER,
+        env = "ARROW_CLI_USER",
+        help = "User name"
+    )]
     user: String,
 
-    #[clap(short = 'p', long, default_value = "", help = "User password")]
+    #[clap(
+        short = 'p',
+        long,
+        default_value = "",
+        env = "ARROW_CLI_PASSWORD",
+        hide_env_values = true,
+        help = "User password"
+    )]
     password: String,
 
-    #[clap(long, default_value = "127.0.0.1", help = "Flight SQL Server host")]
+    #[clap(
+        long,
+        default_value = DEFAULT_HOST,
+        env = "ARROW_CLI_HOST",
+        help = "Flight SQL Server host"
+    )]
     host: String,
     #[clap(
         short = 'P',
         long,
-        default_value_t = 4100,
+        default_value_t = DEFAULT_PORT,
+        env = "ARROW_CLI_PORT",
         help = "Flight SQL Server port"
     )]
     port: u16,
@@ -67,9 +90,27 @@ struct Args {
     file: Option<String>,
 }
 
+impl Args {
+    /// Treat an empty value as "not set".
+    ///
+    /// An exported but empty variable (`export ARROW_CLI_HOST=`) would otherwise
+    /// resolve to an empty string and only fail later while connecting. Empty
+    /// means unset here, the same way OpenDAL normalises empty config/env
+    /// values (`ConfigDeserializer` deserialises `""` as `None`).
+    fn normalize(mut self) -> Self {
+        if self.user.is_empty() {
+            self.user = DEFAULT_USER.to_string();
+        }
+        if self.host.is_empty() {
+            self.host = DEFAULT_HOST.to_string();
+        }
+        self
+    }
+}
+
 #[tokio::main]
 pub async fn main() -> Result<(), FlightError> {
-    let args = Args::parse();
+    let args = Args::parse().normalize();
 
     let protocol = if args.tls { "https" } else { "http" };
     // Authenticate

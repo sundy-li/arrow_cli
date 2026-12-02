@@ -22,10 +22,10 @@ cargo install arrow_cli
 Usage: arrow_cli [OPTIONS]
 
 Options:
-  -u, --user <USER>          User name [default: root]
-  -p, --password <PASSWORD>  User password [default: ""]
-      --host <HOST>          Flight SQL Server host [default: 127.0.0.1]
-  -P, --port <PORT>          Flight SQL Server port [default: 4100]
+  -u, --user <USER>          User name [env: ARROW_CLI_USER=] [default: root]
+  -p, --password <PASSWORD>  User password [env: ARROW_CLI_PASSWORD] [default: ""]
+      --host <HOST>          Flight SQL Server host [env: ARROW_CLI_HOST=] [default: 127.0.0.1]
+  -P, --port <PORT>          Flight SQL Server port [env: ARROW_CLI_PORT=] [default: 4100]
       --tls
       --timeout <TIMEOUT>    Request timeout in seconds [default: 180]
       --prepared             Execute query using prepared statement
@@ -36,6 +36,34 @@ Options:
   -h, --help                 Print help
   -V, --version              Print version
 ```
+
+## Environment variables
+
+`user`, `password`, `host` and `port` can also be supplied through environment
+variables. Command line arguments take precedence over environment variables,
+which take precedence over the built-in defaults:
+
+| Variable              | Equivalent option |
+| --------------------- | ----------------- |
+| `ARROW_CLI_USER`      | `-u/--user`       |
+| `ARROW_CLI_PASSWORD`  | `-p/--password`   |
+| `ARROW_CLI_HOST`      | `--host`          |
+| `ARROW_CLI_PORT`      | `-P/--port`       |
+
+```bash
+export ARROW_CLI_HOST=arch ARROW_CLI_PORT=8900
+# uses host and port from env, user/password from env or defaults
+arrow_cli --output json --command "select number from numbers(3)"
+```
+
+Prefer `ARROW_CLI_PASSWORD` over `-p` so the password does not end up in the
+shell history or the process list. `arrow_cli --help` never prints the value of
+`ARROW_CLI_PASSWORD`.
+
+A variable that is set but empty counts as unset, so a leftover
+`export ARROW_CLI_HOST=` falls back to the default instead of building an
+unusable endpoint. `ARROW_CLI_PORT=` is rejected by the argument parser, since an
+empty port has no sensible default to fall back to beyond the printed one.
 
 ## Examples
 

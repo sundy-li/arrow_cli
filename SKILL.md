@@ -90,3 +90,10 @@ Schema {
 - `--output psv`: pipe-separated rows without headers
 
 Run `arrow_cli --help` for more usage details.
+
+### Environment variables
+
+`user`, `password`, `host` and `port` may also come from `ARROW_CLI_USER`,
+`ARROW_CLI_PASSWORD`, `ARROW_CLI_HOST` and `ARROW_CLI_PORT`. Explicit flags win
+over env vars, which win over the defaults. An empty `ARROW_CLI_USER` or
+`ARROW_CLI_HOST` counts as unset and falls back to the default.
