@@ -19,7 +19,43 @@ The [sample query](../examples/duckdb/query.sql) sums the integers from 1 to 10.
 {"total":55}
 ```
 
-If the connection is refused immediately after startup, check `docker compose logs gizmosql` and retry once the server is listening. To open the interactive prompt, run `arrow_cli --host 127.0.0.1 --port 31337 -u gizmosql_user`. Type `exit` to leave it.
+If the connection is refused immediately after startup, check `docker compose logs gizmosql` and retry once the server is listening.
+
+## Create a table and query it interactively
+
+In the same shell, connect without `-c` or `-f`:
+
+```sh
+arrow_cli --host 127.0.0.1 --port 31337 -u gizmosql_user
+```
+
+At the prompt, enter one statement per line. `CREATE TABLE` returns no rows, so the next prompt appears immediately. `INSERT` returns one row from DuckDB: `Count` is the number of records inserted.
+
+```text
+127.0.0.1 :) CREATE TABLE abc(a INT, b VARCHAR, c INT);
+127.0.0.1 :) INSERT INTO abc VALUES (1, 'apple', 10), (2, 'pear', 20);
++-------+
+| Count |
++-------+
+| 2     |
++-------+
+1 rows in set (tickets received in 0.002 sec, rows received in 0.003 sec)
+
+127.0.0.1 :) SELECT * FROM abc ORDER BY a;
++---+-------+----+
+| a | b     | c  |
++---+-------+----+
+| 1 | apple | 10 |
+| 2 | pear  | 20 |
++---+-------+----+
+2 rows in set (tickets received in 0.002 sec, rows received in 0.004 sec)
+
+127.0.0.1 :) SELECT * FROM abc WHERE a = 99;
+127.0.0.1 :) exit
+Bye
+```
+
+The final `SELECT` matches no rows, so it prints neither a table nor a timing summary.
 
 ## Use an existing DuckDB file (optional)
 
