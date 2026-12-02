@@ -116,8 +116,6 @@ impl Session {
                     break;
                 }
 
-                println!("\n{}\n", query);
-
                 if let Err(e) = async {
                     let result = self.execute_query(&query).await?;
                     print_query_result(&result, &self.args)?;
@@ -226,15 +224,17 @@ struct QueryResult {
 }
 
 fn print_query_result(result: &QueryResult, args: &Args) -> Result<(), ArrowError> {
-    output::print_batches(&result.batches, args.output)?;
+    let rows: usize = result.batches.iter().map(RecordBatch::num_rows).sum();
+    if rows > 0 {
+        output::print_batches(&result.batches, args.output)?;
+    }
 
     if args.print_schema {
         let schema = result.flight_info.clone().try_decode_schema()?;
         println!("{schema:#?}\n");
     }
 
-    if args.output == Output::Table {
-        let rows: usize = result.batches.iter().map(|b| b.num_rows()).sum();
+    if rows > 0 && args.output == Output::Table {
         println!(
             "{} rows in set (tickets received in {:.3} sec, rows received in {:.3} sec)\n",
             rows,
