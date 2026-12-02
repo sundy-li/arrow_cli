@@ -12,21 +12,45 @@ use clap::Parser;
 use output::Output;
 use tonic::transport::{ClientTlsConfig, Endpoint};
 
+const DEFAULT_USER: &str = "root";
+const DEFAULT_PASSWORD: &str = "";
+const DEFAULT_HOST: &str = "127.0.0.1";
+const DEFAULT_PORT: u16 = 4100;
+
 #[derive(Debug, Parser, PartialEq)]
 #[command(version)]
 struct Args {
-    #[clap(short = 'u', long, default_value = "root", help = "User name")]
+    #[clap(
+        short = 'u',
+        long,
+        default_value = DEFAULT_USER,
+        env = "ARROW_CLI_USER",
+        help = "User name"
+    )]
     user: String,
 
-    #[clap(short = 'p', long, default_value = "", help = "User password")]
+    #[clap(
+        short = 'p',
+        long,
+        default_value = DEFAULT_PASSWORD,
+        env = "ARROW_CLI_PASSWORD",
+        hide_env_values = true,
+        help = "User password"
+    )]
     password: String,
 
-    #[clap(long, default_value = "127.0.0.1", help = "Flight SQL Server host")]
+    #[clap(
+        long,
+        default_value = DEFAULT_HOST,
+        env = "ARROW_CLI_HOST",
+        help = "Flight SQL Server host"
+    )]
     host: String,
     #[clap(
         short = 'P',
         long,
-        default_value_t = 4100,
+        default_value_t = DEFAULT_PORT,
+        env = "ARROW_CLI_PORT",
         help = "Flight SQL Server port"
     )]
     port: u16,
